@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAV Simulation Internship — Task 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0e1a;
+    --paper: #f0ede6;
+    --accent: #0057ff;
+    --accent2: #ff3c00;
+    --muted: #6b7280;
+    --border: #d1ccc2;
+    --code-bg: #0d1117;
+    --green: #00c46a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,87,255,0.08) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,87,255,0.08) 40px);
+    pointer-events: none;
+  }
+
+  .hero-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-nav .logo {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .hero-nav .badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    background: rgba(0,87,255,0.12);
+    border: 1px solid rgba(0,87,255,0.3);
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  .hero-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 3rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .hero-label::before {
+    content: '';
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    color: #fff;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+
+  h1 span.accent { color: var(--accent); }
+  h1 span.line2 { display: block; }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.45);
+    max-width: 55ch;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+  }
+
+  .btn-primary:hover { background: #0048d4; }
+
+  .btn-ghost {
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
+
+  .hero-stats {
+    padding: 2rem 3rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 2rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-top: 0.4rem;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .section {
+    padding: 5rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 1.5rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 3rem;
+  }
+
+  /* ── DELIVERABLES GRID ── */
+  .deliverables-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5px;
+    border: 1.5px solid var(--border);
+    background: var(--border);
+  }
+
+  .deliverable-card {
+    background: var(--paper);
+    padding: 2rem;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .deliverable-card:hover { background: #fff; }
+
+  .d-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .d-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .d-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .d-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .d-tag {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--green);
+    background: rgba(0,196,106,0.1);
+    border: 1px solid rgba(0,196,106,0.25);
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  /* ── PIPELINE SECTION ── */
+  .pipeline-section {
+    background: var(--ink);
+    color: #fff;
+    padding: 5rem 3rem;
+  }
+
+  .pipeline-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .pipeline-section .section-label { color: rgba(0,87,255,0.8); }
+
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 2rem 0;
+    flex-wrap: nowrap;
+  }
+
+  .pipeline-node {
+    flex-shrink: 0;
+    text-align: center;
+    position: relative;
+  }
+
+  .pipeline-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 1.25rem 1.5rem;
+    border-radius: 4px;
+    min-width: 120px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .pipeline-box:hover {
+    border-color: var(--accent);
+    background: rgba(0,87,255,0.08);
+  }
+
+  .pipeline-box .p-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 0.4rem;
+  }
+
+  .pipeline-box .p-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .pipeline-box .p-freq {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    margin-top: 0.3rem;
+  }
+
+  .pipeline-arrow {
+    flex-shrink: 0;
+    padding: 0 0.5rem;
+    color: rgba(255,255,255,0.2);
+    font-size: 1.2rem;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-section {
+    background: var(--code-bg);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 2rem 0;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    background: rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .code-header .lang {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+
+  .code-dots { display: flex; gap: 0.4rem; }
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .code-dots .r { background: #ff5f57; }
+  .code-dots .y { background: #ffbd2e; }
+  .code-dots .g { background: #28ca41; }
+
+  pre {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    padding: 1.5rem 1.25rem;
+    color: #e2e8f0;
+    overflow-x: auto;
+    tab-size: 2;
+  }
+
+  .kw { color: #c678dd; }
+  .fn { color: #61afef; }
+  .str { color: #98c379; }
+  .cm { color: #5c6370; font-style: italic; }
+  .num { color: #d19a66; }
+  .var { color: #e06c75; }
+
+  /* ── TOOLS GRID ── */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  .tool-card {
+    background: var(--paper);
+    padding: 1.75rem;
+    transition: background 0.2s;
+  }
+
+  .tool-card:hover { background: #fff; }
+
+  .tool-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .tool-name {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .tool-role {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .tool-link {
+    display: inline-block;
+    margin-top: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+
+  .tool-link:hover { text-decoration: underline; }
+
+  /* ── INDUSTRY ── */
+  .industry-section {
+    padding: 5rem 3rem;
+    background: #fff;
+    border-top: 1px solid var(--border);
+  }
+
+  .industry-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .industry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+    align-items: start;
+  }
+
+  .industry-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .industry-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .industry-list li span.emoji { font-size: 1.2rem; line-height: 1; }
+
+  .benefit-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .benefit {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .benefit-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .benefit-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.35);
+    padding: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  footer .footer-left {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+  }
+
+  footer .footer-right {
+    display: flex;
+    gap: 2rem;
+  }
+
+  footer a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.35);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  footer a:hover { color: var(--accent); }
+
+  /* ── SEPARATOR ── */
+  .sep {
+    height: 1px;
+    background: var(--border);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ── SCROLL ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .fade-up-delay-1 { animation-delay: 0.1s; opacity: 0; animation-fill-mode: forwards; }
+  .fade-up-delay-2 { animation-delay: 0.2s; opacity: 0; animation-fill-mode: forwards; }
+  .fade-up-delay-3 { animation-delay: 0.35s; opacity: 0; animation-fill-mode: forwards; }
+
+  @media (max-width: 768px) {
+    .hero-nav, .hero-body, .hero-stats { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .section, .pipeline-section, .industry-section { padding: 3rem 1.5rem; }
+    .industry-grid { grid-template-columns: 1fr; }
+    .pipeline { gap: 0; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <nav class="hero-nav">
+    <div class="logo">Maincrafts Technology</div>
+    <span class="badge">INTERNSHIP · TASK 3</span>
+  </nav>
+
+  <div class="hero-body">
+    <div class="hero-label fade-up">UAV Design &amp; Simulation Program</div>
+
+    <h1 class="fade-up fade-up-delay-1">
+      Full UAV<br>
+      <span class="accent">Simulation</span><br>
+      <span style="color:rgba(255,255,255,0.35)">PX4 + Gazebo</span>
+    </h1>
+
+    <p class="hero-sub fade-up fade-up-delay-2">
+      Industry-standard drone simulation using Software In The Loop (SITL).
+      Run a complete virtual quadcopter, analyze telemetry, and execute
+      autonomous flight missions — zero hardware required.
+    </p>
+
+    <div class="hero-cta fade-up fade-up-delay-3">
+      <a href="#deliverables" class="btn btn-primary">↓ View Deliverables</a>
+      <a href="#pipeline" class="btn btn-ghost">Control Pipeline →</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">7<span></span></div>
+      <div class="stat-label">Deliverables</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3<span></span></div>
+      <div class="stat-label">Core Tools</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">4<span></span></div>
+      <div class="stat-label">Flight Modes</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">10<span>m</span></div>
+      <div class="stat-label">Mission Alt.</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">1<span>k</span></div>
+      <div class="stat-label">Hz Rate Loop</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DELIVERABLES ───────────────────────────────────────────────────────── -->
+<section class="section" id="deliverables">
+  <div class="section-label">Completed Work</div>
+  <h2>All 7 Deliverables</h2>
+
+  <div class="deliverables-grid">
+
+    <div class="deliverable-card">
+      <div class="d-num">D — 01</div>
+      <span class="d-icon">🧠</span>
+      <div class="d-title">SITL Concepts</div>
+      <div class="d-desc">
+        Detailed explanation of Software In The Loop simulation, comparison with real drone hardware, and role of each tool (PX4, Gazebo, QGC) in the ecosystem.
+      </div>
+      <span class="d-tag">✓ COMPLETE</span>
+    </div>
+
+    <div class="deliverable-card">
+      <div class="d-num">D — 02</div>
+      <span class="d-icon">⚙️</span>
+      <div class="d-title">Installation Guide</div>
+      <div class="d-desc">
+        Step-by-step setup for Ubuntu 22.04 and WSL2 on Windows. Covers PX4 Autopilot, Gazebo Harmonic, QGroundControl, and Python MAVSDK. Includes automated setup script.
+      </div>
+      <span class="d-tag">✓ COMPLETE</span>
+    </div>
+
+    <div class="deliverable-card">
+      <div class="d-num">D — 03</div>
+      <span class="d-icon">✈️</span>
+      <div class="d-title">First Flight Simulation</div>
+      <div class="d-desc">
+        Guide for performing takeoff, hover, and landing via PX4 shell commands, QGC GUI, and fully scripted Python MAVSDK. Documents expected observations at each phase.
+      </div>
+      <span class="d-tag">✓ COMPLETE</span>
+    </div>
+
+    <div class="deliverable-card">
+      <div class="d-num">D — 04</div>
+      <span class="d-icon">🔁</span>
+      <div class="d-title">Flight Controller Architecture</div>
+      <div class="d-desc">
+        2–3 page detailed explanation of PX4's cascaded PID pipeline (EKF2 → Position PID → Attitude PID → Rate PID → Mixer). Covers sensor usage, uORB message bus, and how PID from Task 2 maps to real firmware.
+      </div>
+      <span class="d-tag">✓ COMPLETE</span>
+    </div>
+
+    <div class="deliverable-card">
+      <div class="d-num">D — 05</div>
+      <span class="d-icon">🔀</span>
+      <div class="d-title">Flight Modes Comparison</div>
+      <div class="d-desc">
+        Full comparison table of Manual, Stabilized, Altitude, Position, Mission, and RTL modes. Includes sensor requirements, pilot control mapping, and behavioral observations.
+      </div>
+      <span class="d-tag">✓ COMPLETE</span>
+    </div>
+
+    <div class="deliverable-card">
+      <div class="d-num">D — 06</div>
+      <span class="d-icon">📊</span>
+      <div class="d-title">Telemetry & Log Analysis</div>
+      <div class="d-desc">
+        Complete guide to QGroundControl telemetry channels, log analysis workflow, key ulog topics (altitude, attitude, motor balance), and integration with PX4 Flight Review online tool.
+      </div>
+      <span class="d-tag">✓ COMPLETE</span>
+    </div>
+
+    <div class="deliverable-card">
+      <div class="d-num">D — 07</div>
+      <span class="d-icon">🏆</span>
+      <div class="d-title">Mini Project — Stable Hover</div>
+      <div class="d-desc">
+        Full autonomous mission: takeoff to 10m → stable hover 15s → move North 20m → return → land. Includes optional wind disturbance challenge with physics explanation of correction behavior.
+      </div>
+      <span class="d-tag">✓ COMPLETE</span>
+    </div>
+
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ── PIPELINE ───────────────────────────────────────────────────────────── -->
+<section class="pipeline-section" id="pipeline">
+  <div class="pipeline-inner">
+    <div class="section-label">Architecture</div>
+    <h2 style="color:#fff">PX4 Control Pipeline</h2>
+
+    <div class="pipeline">
+      <div class="pipeline-node">
+        <div class="pipeline-box">
+          <div class="p-label">Input</div>
+          <div class="p-name">Sensors</div>
+          <div class="p-freq">IMU / GPS / Baro</div>
+        </div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pipeline-box">
+          <div class="p-label">Fusion</div>
+          <div class="p-name">EKF2</div>
+          <div class="p-freq">1000 Hz</div>
+        </div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pipeline-box">
+          <div class="p-label">Outer Loop</div>
+          <div class="p-name">Position PID</div>
+          <div class="p-freq">50 Hz</div>
+        </div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pipeline-box">
+          <div class="p-label">Middle Loop</div>
+          <div class="p-name">Attitude PID</div>
+          <div class="p-freq">250 Hz</div>
+        </div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pipeline-box">
+          <div class="p-label">Inner Loop</div>
+          <div class="p-name">Rate PID</div>
+          <div class="p-freq">1000 Hz</div>
+        </div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pipeline-box">
+          <div class="p-label">Allocation</div>
+          <div class="p-name">Mixer</div>
+          <div class="p-freq">PWM out</div>
+        </div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pipeline-box">
+          <div class="p-label">Output</div>
+          <div class="p-name">4× Motors</div>
+          <div class="p-freq">ESC PWM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code Block -->
+    <div class="code-section">
+      <div class="code-header">
+        <div class="code-dots">
+          <span class="r"></span><span class="y"></span><span class="g"></span>
+        </div>
+        <span class="lang">Python · MAVSDK · stable_hover_mission.py</span>
+      </div>
+      <pre><span class="cm"># Task 3 Mini Project — Stable Hover Mission</span>
+<span class="kw">async def</span> <span class="fn">run</span>():
+    drone = <span class="fn">System</span>()
+    <span class="kw">await</span> drone.<span class="fn">connect</span>(system_address=<span class="str">"udp://:14540"</span>)
+
+    <span class="cm"># Takeoff to 10m</span>
+    <span class="kw">await</span> drone.action.<span class="fn">set_takeoff_altitude</span>(<span class="num">10.0</span>)
+    <span class="kw">await</span> drone.action.<span class="fn">takeoff</span>()
+
+    <span class="cm"># Enable Offboard mode for precision control</span>
+    <span class="kw">await</span> drone.offboard.<span class="fn">set_position_ned</span>(
+        <span class="fn">PositionNedYaw</span>(<span class="num">0.0</span>, <span class="num">0.0</span>, <span class="num">-10.0</span>, <span class="num">0.0</span>)  <span class="cm"># NED: -z = altitude</span>
+    )
+    <span class="kw">await</span> drone.offboard.<span class="fn">start</span>()
+
+    <span class="cm"># Stable hover 15s → Move North 20m → Return → Land</span>
+    <span class="kw">await</span> <span class="fn">asyncio.sleep</span>(<span class="num">15</span>)
+    <span class="kw">await</span> drone.offboard.<span class="fn">set_position_ned</span>(
+        <span class="fn">PositionNedYaw</span>(<span class="num">20.0</span>, <span class="num">0.0</span>, <span class="num">-10.0</span>, <span class="num">0.0</span>)
+    )
+    <span class="kw">await</span> <span class="fn">asyncio.sleep</span>(<span class="num">15</span>)
+    <span class="kw">await</span> drone.action.<span class="fn">land</span>()</pre>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── TOOLS ──────────────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="section-label">Simulation Ecosystem</div>
+  <h2>Core Tools</h2>
+
+  <div class="tools-grid">
+    <div class="tool-card">
+      <div class="tool-num">01</div>
+      <div class="tool-name">PX4 Autopilot</div>
+      <div class="tool-role">
+        Open-source flight controller firmware. The same code that runs on real Pixhawk hardware runs in SITL on your PC — enabling true hardware-in-the-loop equivalence.
+      </div>
+      <a href="https://docs.px4.io" target="_blank" class="tool-link">docs.px4.io →</a>
+    </div>
+    <div class="tool-card">
+      <div class="tool-num">02</div>
+      <div class="tool-name">Gazebo Harmonic</div>
+      <div class="tool-role">
+        Industry-standard 3D physics simulator. Models drone aerodynamics, motor thrust, sensor noise, and real-world physics using the ODE engine.
+      </div>
+      <a href="https://gazebosim.org" target="_blank" class="tool-link">gazebosim.org →</a>
+    </div>
+    <div class="tool-card">
+      <div class="tool-num">03</div>
+      <div class="tool-name">QGroundControl</div>
+      <div class="tool-role">
+        Professional ground station software. Real-time telemetry, mission planning, flight mode switching, and log analysis. Used by drone operators worldwide.
+      </div>
+      <a href="https://qgroundcontrol.com" target="_blank" class="tool-link">qgroundcontrol.com →</a>
+    </div>
+    <div class="tool-card">
+      <div class="tool-num">04</div>
+      <div class="tool-name">MAVSDK Python</div>
+      <div class="tool-role">
+        Python SDK for MAVLink-based autopilots. Enables fully scripted autonomous flight — the same interface used by commercial autonomous drone systems.
+      </div>
+      <a href="https://mavsdk.mavlink.io" target="_blank" class="tool-link">mavsdk.mavlink.io →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── INDUSTRY ───────────────────────────────────────────────────────────── -->
+<section class="industry-section">
+  <div class="industry-inner">
+    <div class="section-label">Real-World Application</div>
+    <h2>Industry Connection</h2>
+
+    <div class="industry-grid">
+      <ul class="industry-list">
+        <li><span class="emoji">🚀</span> Drone Startups — pre-flight algorithm validation</li>
+        <li><span class="emoji">🪖</span> Defense UAV Systems — safe autonomous nav testing</li>
+        <li><span class="emoji">📦</span> Delivery Drones — route planning & obstacle avoidance</li>
+        <li><span class="emoji">🌾</span> Agricultural UAVs — spray pattern optimization</li>
+        <li><span class="emoji">🔬</span> Research Labs — control algorithm development</li>
+      </ul>
+
+      <div class="benefit-block">
+        <div class="benefit">
+          <div class="benefit-title">💰 Cost Savings</div>
+          <div class="benefit-desc">
+            A single real-drone crash can cost $1,000–$50,000+ in repairs and replacement parts. SITL crashes cost nothing and reset in under 10 seconds. Companies run thousands of test flights in simulation before the first real flight.
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-title">🛡️ Safety Critical</div>
+          <div class="benefit-desc">
+            Testing autonomous behaviors on real hardware poses risk to people, property, and regulatory compliance. Simulation allows engineers to test edge cases — GPS loss, motor failure, sensor noise — without any real-world risk.
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-title">🔁 Repeatability</div>
+          <div class="benefit-desc">
+            The same simulated environment can be replicated exactly across teams and time. Essential for debugging intermittent failures and validating algorithm improvements against a consistent baseline.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-left">
+    MAINCRAFTS TECHNOLOGY · UAV INTERNSHIP · TASK 3 · 2025
+  </div>
+  <div class="footer-right">
+    <a href="https://www.maincrafts.com" target="_blank">maincrafts.com</a>
+    <a href="mailto:hr@maincrafts.com">hr@maincrafts.com</a>
+    <a href="https://docs.px4.io" target="_blank">PX4 Docs</a>
+    <a href="https://gazebosim.org" target="_blank">Gazebo</a>
+  </div>
+</footer>
+
+<script>
+  // Intersection observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = 'fadeUp 0.6s ease forwards';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.deliverable-card, .tool-card, .benefit, .industry-list li')
+    .forEach(el => {
+      el.style.opacity = '0';
+      observer.observe(el);
+    });
+</script>
+
+</body>
+</html>
